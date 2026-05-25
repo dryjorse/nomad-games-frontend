@@ -1,0 +1,36 @@
+@import "./fonts.css";
+@import "tailwindcss";
+
+@theme {
+  --radius-circle: 50%;
+
+  --font-commissioner: "Commissioner", sans-serif;
+
+  --color-gray: #ebebf1;
+  --color-primary: #272e66;
+  --color-secondary: #eda700;
+  --color-muted-foreground: #64748b;
+  --color-blue-dark: #0d47a1;
+}
+
+@utility animate-def {
+  @apply transition-all duration-250 ease-in-out;
+}
+
+@layer base {
+  * {
+    @apply m-0 box-border p-0;
+  }
+
+  body {
+    @apply font-commissioner text-[16px] leading-[140%];
+  }
+
+  .container-custom {
+    @apply bg-gray px-5;
+  }
+
+  .title {
+    @apply text-[20px] leading-[130%] font-medium;
+  }
+}
