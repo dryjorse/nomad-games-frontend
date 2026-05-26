@@ -1,3 +1,5 @@
+import type { ILoginUserDTO } from "@/api/_ApiTypes/_types";
+import { useLogin } from "@/modules/auth/model/auth.api";
 import {
   passwordRules,
   requiredRule,
@@ -11,22 +13,25 @@ import { useForm } from "antd/es/form/Form";
 import type { FC } from "react";
 import { Link } from "react-router-dom";
 
-interface LoginFormValues {
-  login: string;
-  password: string;
-}
-
 export const LoginForm: FC = () => {
-  const [form] = useForm<LoginFormValues>();
+  const [form] = useForm<ILoginUserDTO>();
 
-  const onFinish = (values: LoginFormValues) => {
-    console.log(values);
+  const { mutateAsync: login, isPending } = useLogin();
+
+  const onFinish = async (values: ILoginUserDTO) => {
+    await login(values);
   };
 
   return (
-    <Form layout="vertical" form={form} onFinish={onFinish} className="w-full">
+    <Form
+      layout="vertical"
+      form={form}
+      onFinish={onFinish}
+      className="w-full"
+      validateTrigger="onSubmit"
+    >
       <FormItem
-        name="login"
+        name="username"
         label="Введите свой логин"
         rules={[...requiredRule(), { min: 3, message: "Минимум 3 символов" }]}
       >
@@ -45,6 +50,7 @@ export const LoginForm: FC = () => {
         color="#eda700"
         type="primary"
         htmlType="submit"
+        loading={isPending}
         className="mt-6 w-full text-black!"
       >
         Войти

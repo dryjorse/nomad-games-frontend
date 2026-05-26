@@ -3,6 +3,7 @@ import { Route, Routes } from "react-router-dom";
 import { MainPage } from "../pages/MainPage/MainPage";
 import { AuthLayout } from "./layouts/AuthLayout";
 import { LoginPage } from "../pages/LoginPage/LoginPage";
+import { RegisterPage } from "@/pages/RegisterPage/RegisterPage";
 
 interface AppRoute {
   path?: string;
@@ -17,7 +18,10 @@ const routes: AppRoute[] = [
   },
   {
     element: <AuthLayout />,
-    children: [{ path: "/auth/login", element: <LoginPage /> }],
+    children: [
+      { path: "/auth/login", element: <LoginPage /> },
+      { path: "/auth/register", element: <RegisterPage /> },
+    ],
   },
 ];
 
