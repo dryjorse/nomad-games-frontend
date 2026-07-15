@@ -1,4 +1,5 @@
 import type { Rule } from "antd/es/form";
+import { ERROR_MESSAGES } from "../constants";
 
 export const requiredRule = (message: string = "Поле обязательно") => [
   {
@@ -33,6 +34,31 @@ export const passwordRules = [
   },
 ];
 
+export const confirmPasswordRules = (
+  passwordField: string = "password",
+): Rule[] => [
+  ...requiredRule(),
+  ({ getFieldValue }) => ({
+    validator(_, value) {
+      if (!value || getFieldValue(passwordField) === value) {
+        return Promise.resolve();
+      }
+      return Promise.reject(new Error("Пароли не совпадают"));
+    },
+  }),
+];
+
+export const notSameAsPasswordRule =
+  (passwordField: string = "currentPassword"): Rule =>
+  ({ getFieldValue }) => ({
+    validator(_, value) {
+      if (!value || getFieldValue(passwordField) !== value) {
+        return Promise.resolve();
+      }
+      return Promise.reject(new Error(ERROR_MESSAGES.SAME_PASSWORD));
+    },
+  });
+
 export const emailRules: Rule[] = [
   ...requiredRule("Email обязателен"),
   {
@@ -42,5 +68,17 @@ export const emailRules: Rule[] = [
   {
     max: 254,
     message: "Максимальная длина email 254 символа",
+  },
+];
+
+export const usernameRules: Rule[] = [
+  ...requiredRule("Логин обязателен"),
+  {
+    min: 3,
+    message: "Минимум 3 символа",
+  },
+  {
+    max: 30,
+    message: "Максимум 30 символов",
   },
 ];

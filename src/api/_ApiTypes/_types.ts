@@ -60,7 +60,7 @@ export interface IRefreshDTO {
   refreshToken: string;
 }
 
-export interface IForgorPasswordDTO {
+export interface IForgotPasswordDTO {
   /** @format email */
   email: string;
 }
@@ -98,9 +98,35 @@ export interface IJoinQueueResponseDTO {
   game: IGameDTO | null;
 }
 
+export interface IOpenGameOwnerDTO {
+  username: string;
+}
+
+export interface IOpenGameItemDTO {
+  id: string;
+  firstPlayer: IOpenGameOwnerDTO;
+}
+
 export interface IGamesResponseDTO {
   count: number;
-  results: IGameDTO[];
+  results: IOpenGameItemDTO[];
+}
+
+export interface IRoomPlayerDTO {
+  id: string;
+  username: string;
+  ava: string | null;
+}
+
+export interface IGameRoomDTO {
+  id: string;
+  status: "WAITING" | "ACTIVE" | "FINISHED";
+  visibility: "PUBLIC" | "PRIVATE";
+  firstPlayerRole: "BLACK" | "WHITE";
+  firstPlayerId: string;
+  secondPlayerId: string | null;
+  firstPlayer: IRoomPlayerDTO;
+  secondPlayer: IRoomPlayerDTO | null;
 }
 
 export interface IJoinGameResponseDTO {
@@ -230,6 +256,10 @@ export interface IChangeAvatarResponseDTO {
   username: string;
   id: string;
   ava: string | null;
+}
+
+export interface IDeleteProfileResponseDTO {
+  success: boolean;
 }
 
 export interface IUserRatingResponseDTO {
