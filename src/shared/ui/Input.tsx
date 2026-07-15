@@ -1,6 +1,6 @@
 import type { InputProps } from "antd";
 import type { PasswordProps } from "antd/es/input/Password";
-import type { FC } from "react";
+import type { FC, ReactNode } from "react";
 import { Input as AntdInput } from "antd";
 import { cn } from "../common/helpers/helpers";
 import { EyeInvisibleOutlined, EyeOutlined } from "@ant-design/icons";
@@ -8,12 +8,36 @@ import { EyeInvisibleOutlined, EyeOutlined } from "@ant-design/icons";
 const baseClass =
   "placeholder:text-muted-foreground rounded-xl! p-3! text-[13px]!";
 
-interface InputComponent extends FC<InputProps> {
+interface Props extends InputProps {
+  icon?: ReactNode;
+  iconPosition?: "prefix" | "suffix";
+}
+
+interface InputComponent extends FC<Props> {
   Password: FC<PasswordProps>;
 }
 
-const Input: InputComponent = ({ className = "", ...props }) => {
-  return <AntdInput {...props} className={cn(baseClass, className)} />;
+const Input: InputComponent = ({
+  className = "",
+  icon,
+  iconPosition = "suffix",
+  ...props
+}) => {
+  return (
+    <AntdInput
+      {...props}
+      {...(icon
+        ? {
+            [iconPosition]: (
+              <span className="text-muted-foreground flex shrink-0 [&_svg]:size-6">
+                {icon}
+              </span>
+            ),
+          }
+        : {})}
+      className={cn(baseClass, className)}
+    />
+  );
 };
 
 Input.Password = ({ className = "", ...props }) => {

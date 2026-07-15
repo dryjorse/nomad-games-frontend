@@ -10,7 +10,9 @@
   --color-primary: #272e66;
   --color-secondary: #eda700;
   --color-muted-foreground: #64748b;
+  --color-blue: #00afde;
   --color-blue-dark: #0d47a1;
+  --color-desctructive: #dc2626;
 }
 
 @utility animate-def {
@@ -23,11 +25,11 @@
   }
 
   body {
-    @apply font-commissioner text-[16px] leading-[140%];
+    @apply bg-gray font-commissioner text-[16px] leading-[140%];
   }
 
   .container-custom {
-    @apply bg-gray px-5;
+    @apply p-5;
   }
 
   .title {

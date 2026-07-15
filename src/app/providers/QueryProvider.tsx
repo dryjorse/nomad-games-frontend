@@ -10,7 +10,7 @@ const QueryProvider: FC<PropsWithChildren> = ({ children }) => {
     () =>
       new QueryClient({
         defaultOptions: {
-          queries: { refetchOnWindowFocus: false },
+          queries: { refetchOnWindowFocus: false, retry: false },
           mutations: {
             onError: (error) => {
               const errorMessage = (
@@ -22,8 +22,7 @@ const QueryProvider: FC<PropsWithChildren> = ({ children }) => {
                     };
                   };
                 }
-              ).response.data.code;
-
+              )?.response?.data.code;
               notification.error({
                 title: ERROR_MESSAGES[errorMessage] || "An error occurred",
               });
