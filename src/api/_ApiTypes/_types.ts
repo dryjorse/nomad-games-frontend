@@ -112,10 +112,28 @@ export interface IGamesResponseDTO {
   results: IOpenGameItemDTO[];
 }
 
+export interface IActiveGameDTO {
+  id: string;
+  status: "WAITING" | "ACTIVE";
+}
+
+export interface IProfileDTO {
+  id: string;
+  email: string;
+  username: string;
+  ava: string | null;
+  /** @format date-time */
+  createdAt: string;
+  activeGame: IActiveGameDTO | null;
+}
+
 export interface IRoomPlayerDTO {
   id: string;
   username: string;
   ava: string | null;
+  wins: number;
+  isFriend: boolean;
+  isFriendRequestSent: boolean;
 }
 
 export interface IGameRoomDTO {
@@ -127,29 +145,6 @@ export interface IGameRoomDTO {
   secondPlayerId: string | null;
   firstPlayer: IRoomPlayerDTO;
   secondPlayer: IRoomPlayerDTO | null;
-}
-
-export interface IJoinGameResponseDTO {
-  status: "WAITING" | "ACTIVE" | "FINISHED";
-  visibility: "PUBLIC" | "PRIVATE";
-  firstPlayerRole: "BLACK" | "WHITE";
-  currentTurn: "BLACK" | "WHITE";
-  id: string;
-  board: number[];
-  firstAce: number | null;
-  secondAce: number | null;
-  firstPlayerScore: number;
-  secondPlayerScore: number;
-  winnerId: string | null;
-  firstPlayerDrawRequest: boolean;
-  secondPlayerDrawRequest: boolean;
-  /** @format date-time */
-  createdAt: string;
-  /** @format date-time */
-  updatedAt: string;
-  firstPlayerId: string;
-  secondPlayerId: string | null;
-  secondPlayer: IUserDTO;
 }
 
 export interface IOpenGameDTO {

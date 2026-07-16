@@ -1,6 +1,8 @@
 import type {
+  IActiveGameDTO,
   IChangeAvatarResponseDTO,
   IDeleteProfileResponseDTO,
+  IProfileDTO,
   IUpdateProfileDTO,
   IUserDTO,
 } from "@/api/_ApiTypes/_types";
@@ -8,7 +10,12 @@ import { ACCESS_TOKEN, MESSAGES } from "@/shared/common/constants";
 import { configEndpoints } from "@/shared/common/helpers/helpers";
 import { requester } from "@/shared/common/requester";
 import { useNotification } from "@/shared/hooks/useNotification";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 
 export const EnumProfileQueryKeys = {
@@ -24,11 +31,11 @@ export const PROFILE_ENDPOINTS = configEndpoints("/profile", {
 export const useProfile = () =>
   useQuery({
     queryKey: [EnumProfileQueryKeys.PROFILE],
-    queryFn: async (): Promise<IUserDTO | null> => {
+    queryFn: async (): Promise<IProfileDTO | null> => {
       if (!localStorage.getItem(ACCESS_TOKEN)) return null;
 
       try {
-        return (await requester<IUserDTO>(PROFILE_ENDPOINTS.ROOT)).data;
+        return (await requester<IProfileDTO>(PROFILE_ENDPOINTS.ROOT)).data;
       } catch (error) {
         if (isAxiosError(error) && error.response?.status === 401) return null;
         throw error;
@@ -38,6 +45,17 @@ export const useProfile = () =>
     retryOnMount: false,
   });
 
+// Держим активную комнату в кэше профиля руками: результат мутации уже известен,
+// поэтому перезапрашивать профиль ради одного поля не нужно.
+export const setProfileActiveGame = (
+  queryClient: QueryClient,
+  activeGame: IActiveGameDTO | null,
+) =>
+  queryClient.setQueryData<IProfileDTO | null>(
+    [EnumProfileQueryKeys.PROFILE],
+    (profile) => (profile ? { ...profile, activeGame } : profile),
+  );
+
 export const useEditProfile = () => {
   const queryClient = useQueryClient();
   const { openNotification } = useNotification();
@@ -46,7 +64,7 @@ export const useEditProfile = () => {
     mutationFn: async (body: IUpdateProfileDTO) =>
       (await requester.patch<IUserDTO>(PROFILE_ENDPOINTS.ROOT, body)).data,
     onSuccess: (user) => {
-      queryClient.setQueryData<IUserDTO | null>(
+      queryClient.setQueryData<IProfileDTO | null>(
         [EnumProfileQueryKeys.PROFILE],
         (profile) => (profile ? { ...profile, ...user } : profile),
       );
@@ -72,7 +90,7 @@ export const useChangeAvatar = () => {
       ).data;
     },
     onSuccess: ({ ava }) => {
-      queryClient.setQueryData<IUserDTO | null>(
+      queryClient.setQueryData<IProfileDTO | null>(
         [EnumProfileQueryKeys.PROFILE],
         (profile) => (profile ? { ...profile, ava } : profile),
       );

@@ -13,6 +13,32 @@
   --color-blue: #00afde;
   --color-blue-dark: #0d47a1;
   --color-desctructive: #dc2626;
+
+  /* Анимации раскладки коргоолов на игровой доске */
+  --animate-sow: sow 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-flash: flash 0.5s ease-out forwards;
+
+  /* Коргоол мягко проявляется в лунке; сама лунка при этом не дёргается */
+  @keyframes sow {
+    from {
+      transform: scale(0.4);
+      opacity: 0;
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  /* Подсветка события (взятие, туз) — гаснет, ничего не смещая */
+  @keyframes flash {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
 }
 
 @utility animate-def {

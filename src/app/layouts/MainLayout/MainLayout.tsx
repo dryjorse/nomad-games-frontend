@@ -16,8 +16,9 @@ export const MainLayout: FC<PropsWithChildren> = ({ children }) => {
   const isAuthPage = AUTH_PATHS.some((path) => matchPath(path, pathname));
   const isGameRoom =
     !!matchPath(PATH.GAME, pathname) && !matchPath(PATH.GAME_CREATE, pathname);
+  const isLocalGame = !!matchPath(PATH.LOCAL_GAME, pathname);
 
-  const hideBottomNav = isAuthPage || isGameRoom;
+  const hideBottomNav = isAuthPage || isGameRoom || isLocalGame;
 
   return (
     <>

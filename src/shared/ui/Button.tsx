@@ -1,6 +1,6 @@
 import { ConfigProvider, Button as AntdButton } from "antd";
 import type { ButtonProps } from "antd";
-import type { FC, MouseEvent } from "react";
+import { useMemo, type FC, type MouseEvent } from "react";
 import { useHref, useLinkClickHandler } from "react-router-dom";
 
 interface Props extends Omit<ButtonProps, "color"> {
@@ -11,6 +11,13 @@ interface Props extends Omit<ButtonProps, "color"> {
 export const Button: FC<Props> = ({ color, to, onClick, ...props }) => {
   const href = useHref(to ?? "");
   const handleLinkClick = useLinkClickHandler<HTMLElement>(to ?? "");
+
+  // Стабильная ссылка на тему: без неё ConfigProvider пересчитывает cssinjs-стили
+  // на каждый ре-рендер родителя (например, при переключении switch на странице).
+  const theme = useMemo(
+    () => (color ? { token: { colorPrimary: color } } : undefined),
+    [color],
+  );
 
   const linkProps: Partial<ButtonProps> = to
     ? {
@@ -24,11 +31,7 @@ export const Button: FC<Props> = ({ color, to, onClick, ...props }) => {
 
   const button = <AntdButton {...props} {...linkProps} />;
 
-  if (!color) return button;
+  if (!theme) return button;
 
-  return (
-    <ConfigProvider theme={{ token: { colorPrimary: color } }}>
-      {button}
-    </ConfigProvider>
-  );
+  return <ConfigProvider theme={theme}>{button}</ConfigProvider>;
 };

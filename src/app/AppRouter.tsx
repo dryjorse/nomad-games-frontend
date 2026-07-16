@@ -5,7 +5,7 @@ import { AuthLayout } from "./layouts/AuthLayout";
 import { LoginPage } from "../pages/LoginPage/LoginPage";
 import { RegisterPage } from "@/pages/RegisterPage/RegisterPage";
 import { useProfile } from "@/modules/profile/model/profile.api";
-import { buildLoginPath, PATH } from "@/shared/common/path";
+import { buildLoginPath, formatPath, PATH } from "@/shared/common/path";
 import { QueuePage } from "@/pages/QueuePage/QueuePage";
 import { ForgotPasswordPage } from "@/pages/ForgotPasswordPage/ForgotPasswordPage";
 import { ResetPasswordPage } from "@/pages/ResetPasswordPage/ResetPasswordPage";
@@ -13,6 +13,7 @@ import { ProfilePage } from "@/pages/ProfilePage/ProfilePage";
 import { GamesPage } from "@/pages/GamesPage/GamesPage";
 import { GameCreatePage } from "@/pages/GameCreatePage/GameCreatePage";
 import { GamePage } from "@/pages/GamePage/GamePage";
+import { LocalGamePage } from "@/pages/LocalGamePage/LocalGamePage";
 
 interface AppRoute {
   path?: string;
@@ -36,6 +37,8 @@ const routes: AppRoute[] = [
   { path: PATH.FORGOT_PASSWORD, element: <ForgotPasswordPage /> },
   { path: PATH.RESET_PASSWORD, element: <ResetPasswordPage /> },
   { path: PATH.QUEUE, element: <QueuePage />, isPrivate: true },
+  // Локальная игра полностью офлайн — доступна и без авторизации
+  { path: PATH.LOCAL_GAME, element: <LocalGamePage /> },
   { path: PATH.GAMES, element: <GamesPage />, isPrivate: true },
   { path: PATH.GAME_CREATE, element: <GameCreatePage />, isPrivate: true },
   { path: PATH.GAME, element: <GamePage />, isPrivate: true },
@@ -76,6 +79,18 @@ const routesMapping = (routes: AppRoute[], isAuthorized: boolean) =>
 
 export const AppRouter: FC = () => {
   const { data: profile, isLoading } = useProfile();
+  const location = useLocation();
+
+  // Пока у игрока есть незавершённая комната/игра — держим его на её странице:
+  // выйти можно только через «Покинуть комнату». activeGame приходит вместе с
+  // профилем, поэтому дополнительных запросов на эту проверку не уходит.
+  const activeGame = profile?.activeGame;
+  const activeGamePath = activeGame
+    ? formatPath(PATH.GAME, { id: activeGame.id })
+    : null;
+
+  if (activeGamePath && location.pathname !== activeGamePath)
+    return <Navigate to={activeGamePath} replace />;
 
   return (
     <Routes>

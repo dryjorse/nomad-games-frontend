@@ -4,6 +4,7 @@ import type {
   IGamesResponseDTO,
   IOpenGameDTO,
 } from "@/api/_ApiTypes/_types";
+import { setProfileActiveGame } from "@/modules/profile/model/profile.api";
 import { MESSAGES } from "@/shared/common/constants";
 import { configEndpoints } from "@/shared/common/helpers/helpers";
 import { requester } from "@/shared/common/requester";
@@ -20,6 +21,7 @@ export const GAME_ENDPOINTS = configEndpoints("/game", {
   START: "/start",
   LEAVE: "/leave",
   KICK: "/kick",
+  JOIN: (id: string) => `/join/${id}`,
   INVITE: (friendId: string) => `/invite/${friendId}`,
   BY_ID: (id: string) => `/${id}`,
 });
@@ -56,11 +58,16 @@ export const useOpenGames = (search: string) =>
     },
   });
 
-export const useOpenGame = () =>
-  useMutation({
+export const useOpenGame = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
     mutationFn: async (body: IOpenGameDTO) =>
       (await requester.post<IGameDTO>(GAME_ENDPOINTS.OPEN, body)).data,
+    onSuccess: ({ id }) =>
+      setProfileActiveGame(queryClient, { id, status: "WAITING" }),
   });
+};
 
 export const useGame = (id: string) =>
   useQuery({
@@ -70,8 +77,6 @@ export const useGame = (id: string) =>
     enabled: !!id,
   });
 
-// Авто-сохранение свойств комнаты: PATCH уходит сразу при переключении switch.
-// Оптимистично: switch переключается мгновенно, а при ошибке откатываем.
 export const useEditGame = (id: string) => {
   const queryClient = useQueryClient();
   const queryKey = [EnumGameQueryKeys.GAME, id];
@@ -79,10 +84,11 @@ export const useEditGame = (id: string) => {
   return useMutation({
     mutationFn: async (body: IOpenGameDTO) =>
       (await requester.patch<IGameDTO>(GAME_ENDPOINTS.ROOT, body)).data,
-    onMutate: async (body) => {
-      await queryClient.cancelQueries({ queryKey });
+    onMutate: (body) => {
       const previous = queryClient.getQueryData<IGameRoomDTO>(queryKey);
 
+      // Оптимистично и синхронно — switch переключается мгновенно, без ожидания
+      // отмены запросов и ответа сервера.
       queryClient.setQueryData<IGameRoomDTO>(queryKey, (room) =>
         room
           ? {
@@ -95,10 +101,14 @@ export const useEditGame = (id: string) => {
           : room,
       );
 
+      // Отменяем возможный фоновый refetch, чтобы он не перезаписал оптимистику.
+      queryClient.cancelQueries({ queryKey });
+
       return { previous };
     },
     onError: (_error, _body, context) => {
-      if (context?.previous) queryClient.setQueryData(queryKey, context.previous);
+      if (context?.previous)
+        queryClient.setQueryData(queryKey, context.previous);
     },
     onSuccess: (game) => {
       queryClient.setQueryData<IGameRoomDTO>(queryKey, (room) =>
@@ -114,11 +124,33 @@ export const useEditGame = (id: string) => {
   });
 };
 
-export const useStartGame = () =>
-  useMutation({
+export const useStartGame = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
     mutationFn: async () =>
       (await requester.patch<IGameDTO>(GAME_ENDPOINTS.START)).data,
+    onSuccess: ({ id }) =>
+      setProfileActiveGame(queryClient, { id, status: "ACTIVE" }),
   });
+};
+
+export const useJoinGame = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (id: string) =>
+      (await requester.post<IGameRoomDTO>(GAME_ENDPOINTS.JOIN(id))).data,
+    onSuccess: (room) => {
+      // Бэкенд отдаёт комнату целиком — кладём её в кэш, повторный GET не нужен.
+      queryClient.setQueryData<IGameRoomDTO>(
+        [EnumGameQueryKeys.GAME, room.id],
+        room,
+      );
+      setProfileActiveGame(queryClient, { id: room.id, status: "WAITING" });
+    },
+  });
+};
 
 export const useInviteToGame = () => {
   const { openNotification } = useNotification();
@@ -130,10 +162,14 @@ export const useInviteToGame = () => {
   });
 };
 
-export const useLeaveGame = () =>
-  useMutation({
+export const useLeaveGame = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
     mutationFn: async () => (await requester.delete(GAME_ENDPOINTS.LEAVE)).data,
+    onSuccess: () => setProfileActiveGame(queryClient, null),
   });
+};
 
 export const useKickPlayer = (id: string) => {
   const queryClient = useQueryClient();

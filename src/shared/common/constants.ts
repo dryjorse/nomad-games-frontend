@@ -12,6 +12,8 @@ export const MESSAGES = {
   PROFILE_UPDATED: "Профиль успешно обновлен",
   AVATAR_UPDATED: "Аватарка успешно обновлена",
   INVITE_SENT: "Приглашение отправлено",
+  FRIEND_REQUEST_SENT: "Запрос на дружбу отправлен",
+  KICKED_FROM_ROOM: "Вас выгнали из комнаты",
   LINK_COPIED: "Ссылка скопирована",
   PASSWORD_CHANGED: "Пароль успешно изменен",
 } as const;
